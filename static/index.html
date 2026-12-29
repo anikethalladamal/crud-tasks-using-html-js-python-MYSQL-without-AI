@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CRUD Users</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">CRUD Users</a>
+        <nav aria-label="Main navigation">
+            <a href="#create">Create</a>
+            <a href="#users">Users</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>User Management</h1>
+            <p>Create, view, edit, and delete users from one page.</p>
+        </section>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <section id="create" class="panel">
+            <h2 id="form-title">Create user</h2>
+            <form id="user-form">
+                <input id="user-id" type="hidden">
+                <label>
+                    First name
+                    <input id="firstname" required maxlength="100">
+                </label>
+                <label>
+                    Last name
+                    <input id="lastname" required maxlength="100">
+                </label>
+                <label>
+                    Email
+                    <input id="email" type="email" required maxlength="255">
+                </label>
+                <label>
+                    Password
+                    <input id="password" type="password" minlength="6" maxlength="200">
+                    <small id="password-help">Use at least 6 characters.</small>
+                </label>
+                <div class="actions">
+                    <button type="submit" id="save-button">Create user</button>
+                    <button type="button" id="cancel-button" class="secondary" hidden>Cancel edit</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="users" class="panel">
+            <div class="section-heading">
+                <h2>Users</h2>
+                <button type="button" id="refresh-button" class="secondary">Refresh</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>First name</th>
+                            <th>Last name</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
+
