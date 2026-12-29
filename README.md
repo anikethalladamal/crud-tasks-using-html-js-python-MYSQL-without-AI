@@ -4,6 +4,24 @@ A single-page CRUD application for managing users. The browser uses HTML,
 JavaScript, and CSS. FastAPI provides the REST API. Python functions handle
 MySQL work. MySQL stores the users.
 
+## About this CRUD task
+
+- CRUD means Create, Read, Update, and Delete user records.
+- The browser displays a single-page interface for managing users.
+- Create adds a new user through a POST API request.
+- Read loads all users or one selected user through GET requests.
+- Update changes selected user details through a PUT API request.
+- Delete removes a selected user through a DELETE API request.
+- FastAPI receives browser requests and validates the submitted data.
+- Python functions execute MySQL queries for every CRUD operation.
+- MySQL stores user details in the `users` table.
+- The `id` column uniquely identifies each user record.
+- Email addresses must be unique in the database.
+- Passwords are hashed with PBKDF2 before they are saved.
+- The JavaScript `fetch` function sends JSON data to the API.
+- Successful operations update the user table without reloading the page.
+- Errors are shown to the user through browser messages.
+
 The database is `crud_python`. The table is `users`. The table columns are:
 
 ```text
