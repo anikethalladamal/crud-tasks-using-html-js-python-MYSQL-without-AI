@@ -59,7 +59,7 @@ def database_error(error):
         detail=f"MySQL error {error.errno}: {error.msg}",
     )
 
-
+    
 @app.get("/")
 def home():
     return FileResponse(STATIC_DIR / "index.html")

@@ -1,100 +1,155 @@
-# FastAPI User CRUD with HTML, JavaScript, Python, and MySQL
+# FastAPI + HTML/JavaScript + MySQL CRUD Project
 
-A single-page CRUD application for managing users. The browser uses HTML,
-JavaScript, and CSS. FastAPI provides the REST API. Python functions handle
-MySQL work. MySQL stores the users.
+A beginner-friendly full-stack user management application. The browser UI is
+HTML, CSS, and JavaScript. FastAPI exposes REST API endpoints. Python
+functions run MySQL queries, and MySQL stores the user records.
 
-## About this CRUD task
+## Features
 
-- CRUD means Create, Read, Update, and Delete user records.
-- The browser displays a single-page interface for managing users.
-- Create adds a new user through a POST API request.
-- Read loads all users or one selected user through GET requests.
-- Update changes selected user details through a PUT API request.
-- Delete removes a selected user through a DELETE API request.
-- FastAPI receives browser requests and validates the submitted data.
-- Python functions execute MySQL queries for every CRUD operation.
-- MySQL stores user details in the `users` table.
-- The `id` column uniquely identifies each user record.
-- Email addresses must be unique in the database.
-- Passwords are hashed with PBKDF2 before they are saved.
-- The JavaScript `fetch` function sends JSON data to the API.
-- Successful operations update the user table without reloading the page.
-- Errors are shown to the user through browser messages.
+- Create a user
+- Read all users
+- Read one user for editing
+- Update selected fields
+- Delete a user
+- Validate names, email, and password
+- Prevent duplicate email addresses
+- Hash passwords with PBKDF2 + a random salt
+- Show success and error messages without a page reload
+- Use FastAPI's automatic Swagger and ReDoc documentation
 
-The database is `crud_python`. The table is `users`. The table columns are:
+## Technology stack
 
-```text
-id, firstname, lastname, email, password
-```
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | HTML, CSS, JavaScript | Form, table, navigation, and browser interactions |
+| API | FastAPI, Pydantic | HTTP routes, request validation, response serialization |
+| Backend logic | Python | Password hashing, email validation, database error handling |
+| Database access | mysql-connector-python | Connection and parameterized SQL queries |
+| Database | MySQL | Persistent `users` table |
+| Server | Uvicorn | Runs the FastAPI application |
 
-`id` is an auto-increment primary key. `email` is unique. Passwords are
-stored as PBKDF2 hashes, never as plain text.
-
-## Project files
+## Project structure
 
 ```text
-main.py             FastAPI routes, validation, password hashing, HTML response
-db.py               Simple Python functions that run MySQL commands
-init_db.py          Runs schema.sql to create the database and table
-schema.sql          Easy-to-read MySQL CREATE DATABASE/TABLE commands
-static/index.html   Single-page user interface
-static/app.js       Browser fetch calls for all CRUD operations
-static/style.css    Responsive one-page layout and navigation
-.env.example        Copy this to .env and add your MySQL password
-requirements.txt    Python packages
+crud-tasks-using-html-js-python-MYSQL-without-AI/
+├── main.py             FastAPI routes, Pydantic models, validation, hashing
+├── db.py               MySQL connection and CRUD query functions
+├── init_db.py          Runs schema.sql to create the database/table
+├── schema.sql          MySQL CREATE DATABASE and CREATE TABLE commands
+├── requirements.txt    Python dependencies
+├── .env.example        Environment variable template
+├── .env                Local MySQL configuration (create this file)
+└── static/
+    ├── index.html      Single-page user interface
+    ├── app.js          Fetch API calls and DOM behavior
+    └── style.css       Responsive layout and component styles
 ```
 
-## 1. Install MySQL
+## Architecture and request flow
 
-Install MySQL Server and MySQL Command Line Client. Start the MySQL service.
-Remember the MySQL `root` password you chose during installation.
+```text
+Browser
+  -> HTML/CSS/JavaScript
+  -> fetch("/api/users", {...})
+  -> FastAPI route in main.py
+  -> Pydantic validation / Python validation
+  -> database function in db.py
+  -> parameterized SQL
+  -> MySQL users table
+  -> JSON response
+  -> JavaScript updates the table/form
+```
 
-On Windows, MySQL may also be available from the Start menu as MySQL 8.x
-Command Line Client. Use that client when the `mysql` command is not on
-`PATH`.
+For example, creating a user follows this flow:
 
-## 2. Create a Python virtual environment
+1. The user fills in the form.
+2. `app.js` builds a JSON payload.
+3. `fetch()` sends `POST /api/users`.
+4. FastAPI validates the JSON with `UserCreate`.
+5. `main.py` validates the email and hashes the password.
+6. `insert_user()` in `db.py` runs an `INSERT`.
+7. MySQL stores the row.
+8. FastAPI returns the created user as JSON.
+9. JavaScript reloads the user table and shows a success message.
 
-Open a terminal in this project folder.
+## Installation
 
-### Windows PowerShell
+### 1. Install prerequisites
+
+Install:
+
+- Python 3.10 or newer
+- MySQL Server 8.x
+- MySQL Command Line Client or MySQL Workbench
+
+Confirm Python:
+
+```bash
+python --version
+```
+
+On Windows, `py --version` may be available instead.
+
+Start the MySQL service before running the application. On Windows, MySQL
+usually appears as a service or in MySQL Installer. On Linux, start the
+service with your system's service manager.
+
+### 2. Open the project folder
+
+```bash
+cd "C:\Users\admin\Nighan2 labs\crud-tasks-using-html-js-python-MYSQL-without-AI"
+```
+
+Replace the path with your own project location.
+
+### 3. Create and activate a virtual environment
+
+Windows PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, run:
+If PowerShell blocks activation:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Windows Command Prompt
+Windows Command Prompt:
 
 ```cmd
 py -m venv .venv
 .venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
 ```
 
-### Linux or macOS
+Linux/macOS:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+### 4. Install dependencies
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## 3. Configure MySQL
+The dependencies are:
 
-Copy `.env.example` to `.env`.
+- FastAPI
+- Uvicorn
+- mysql-connector-python
+- Pydantic
+- python-dotenv
+
+### 5. Configure MySQL
+
+Create `.env` from `.env.example`:
 
 Windows PowerShell:
 
@@ -108,7 +163,7 @@ Linux/macOS:
 cp .env.example .env
 ```
 
-Open `.env` and set your values:
+Or create `.env` manually:
 
 ```env
 MYSQL_HOST=localhost
@@ -118,37 +173,29 @@ MYSQL_PASSWORD=your_mysql_password
 MYSQL_DATABASE=crud_python
 ```
 
-Keep `MYSQL_DATABASE=crud_python`. The database name is used by the Python
-connection and by `schema.sql`.
+Replace `your_mysql_password` with your actual MySQL password. Do not commit
+`.env` to Git.
 
-## 4. Create the database and table
+### 6. Create the database and table
 
-The easiest method runs `init_db.py`, which reads `schema.sql`:
+Run:
 
 ```bash
 python init_db.py
 ```
 
-You should see:
+Expected output:
 
 ```text
 Database 'crud_python' and table 'users' are ready.
 ```
 
-### Optional: run the MySQL commands directly
+`init_db.py` reads `schema.sql`, creates `crud_python` if needed, selects it,
+and creates `users` if needed.
 
-Open MySQL:
-
-```bash
-mysql -u root -p
-```
-
-Enter your MySQL password. Then run these easy-to-read commands:
+The table definition is:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS crud_python;
-USE crud_python;
-
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     firstname VARCHAR(100) NOT NULL,
@@ -160,7 +207,222 @@ CREATE TABLE IF NOT EXISTS users (
 );
 ```
 
-Useful commands for debugging:
+### 7. Run the application
+
+```bash
+uvicorn main:app --reload
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000/
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+http://127.0.0.1:8000/redoc
+```
+
+Stop the server with `Ctrl+C`.
+
+## Implementation guide
+
+### 1. Define API request models
+
+`main.py` uses Pydantic models to validate incoming JSON:
+
+```python
+class UserCreate(BaseModel):
+    firstname: str = Field(min_length=1, max_length=100)
+    lastname: str = Field(min_length=1, max_length=100)
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=6, max_length=200)
+```
+
+FastAPI automatically returns HTTP 422 for invalid request data.
+
+### 2. Create the API routes
+
+The REST routes are:
+
+| Operation | Method | URL |
+|---|---|---|
+| Create | POST | `/api/users` |
+| Read all | GET | `/api/users` |
+| Read one | GET | `/api/users/{id}` |
+| Update | PUT | `/api/users/{id}` |
+| Delete | DELETE | `/api/users/{id}` |
+
+Example create route:
+
+```python
+@app.post("/api/users", status_code=status.HTTP_201_CREATED)
+def create_user(data: UserCreate):
+    validate_email(data.email)
+    user_id = insert_user(
+        data.firstname.strip(),
+        data.lastname.strip(),
+        data.email.strip().lower(),
+        hash_password(data.password),
+    )
+    return find_user_by_id(user_id)
+```
+
+### 3. Hash passwords
+
+The application never stores a plain-text password:
+
+```python
+def hash_password(password):
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt.encode("utf-8"),
+        100_000,
+    ).hex()
+    return f"pbkdf2_sha256$100000${salt}${digest}"
+```
+
+The stored value contains the algorithm, iteration count, random salt, and
+digest. This project demonstrates password hashing but does not implement
+login/password verification.
+
+### 4. Use parameterized SQL
+
+`db.py` uses `%s` placeholders:
+
+```python
+cursor.execute(
+    "SELECT id, firstname, lastname, email "
+    "FROM users WHERE id = %s",
+    (user_id,),
+)
+```
+
+The MySQL driver safely substitutes the value. Do not build SQL with
+`f"... {user_input} ..."` because that can allow SQL injection.
+
+### 5. Implement CRUD database functions
+
+```python
+def insert_user(firstname, lastname, email, password_hash):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "INSERT INTO users (firstname, lastname, email, password) "
+            "VALUES (%s, %s, %s, %s)",
+            (firstname, lastname, email, password_hash),
+        )
+        connection.commit()
+        return cursor.lastrowid
+    finally:
+        connection.close()
+```
+
+`find_all_users()` reads all users. `find_user_by_id()` reads one user.
+`update_user()` dynamically builds an `UPDATE` from supplied fields.
+`delete_user()` removes one row.
+
+### 6. Send requests from JavaScript
+
+The browser uses `fetch()`:
+
+```javascript
+async function api(path, options = {}) {
+    const response = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.detail || `Request failed (${response.status}).`);
+    }
+    return data;
+}
+```
+
+Create example:
+
+```javascript
+await api("/api/users", {
+    method: "POST",
+    body: JSON.stringify({
+        firstname: "Aniket",
+        lastname: "Halladamal",
+        email: "aniket@example.com",
+        password: "secret123",
+    }),
+});
+```
+
+Update example:
+
+```javascript
+await api("/api/users/1", {
+    method: "PUT",
+    body: JSON.stringify({
+        firstname: "New Name",
+    }),
+});
+```
+
+Delete example:
+
+```javascript
+await api("/api/users/1", {
+    method: "DELETE",
+});
+```
+
+### 7. Update the UI without reload
+
+After a successful create/update/delete operation, JavaScript calls
+`loadUsers()` to run `GET /api/users` and rebuild the table. It also uses
+`showMessage()` to display success/error feedback.
+
+The table uses `escapeHtml()` before inserting database values, which prevents
+stored values from being interpreted as HTML.
+
+## API examples
+
+Create:
+
+```json
+{
+  "firstname": "Aniket",
+  "lastname": "Halladamal",
+  "email": "aniket@example.com",
+  "password": "secret123"
+}
+```
+
+Update one field:
+
+```json
+{
+  "firstname": "New Name"
+}
+```
+
+Create response:
+
+```json
+{
+  "id": 1,
+  "firstname": "Aniket",
+  "lastname": "Halladamal",
+  "email": "aniket@example.com"
+}
+```
+
+The API does not return the password hash.
+
+## MySQL debugging commands
 
 ```sql
 SHOW DATABASES;
@@ -173,125 +435,17 @@ SELECT * FROM users WHERE email = 'test@example.com';
 DELETE FROM users WHERE id = 1;
 ```
 
-The `DELETE` command permanently removes that one user. Use it only when you
-intend to remove the row.
-
-## 5. Run the FastAPI project
-
-```bash
-uvicorn main:app --reload
-```
-
-Open:
-
-```text
-http://127.0.0.1:8000/
-```
-
-The single page contains Create, Users, Edit, Delete, and Refresh operations.
-The Create and Users navigation links use page anchors, so they stay on the
-same page.
-
-FastAPI documentation:
-
-```text
-http://127.0.0.1:8000/docs
-http://127.0.0.1:8000/redoc
-```
-
-Stop the server with `Ctrl+C`.
-
-## CRUD operations
-
-The browser performs these operations automatically:
-
-| Operation | Method | URL | Purpose |
-|---|---|---|---|
-| Create | POST | `/api/users` | Add a user |
-| Read all | GET | `/api/users` | List users |
-| Read one | GET | `/api/users/{id}` | Load one user for editing |
-| Update | PUT | `/api/users/{id}` | Change one or more fields |
-| Delete | DELETE | `/api/users/{id}` | Remove one user |
-
-Example JSON for create:
-
-```json
-{
-  "firstname": "Aniket",
-  "lastname": "Halladamal",
-  "email": "aniket@example.com",
-  "password": "secret123"
-}
-```
-
-Example JSON for update:
-
-```json
-{
-  "firstname": "New Name"
-}
-```
-
-Passwords are required for create. On update, leave password blank in the UI
-to keep the existing password. A new password is hashed before it is saved.
-
-## Python functions and MySQL commands
-
-The Python functions in `db.py` are intentionally small and easy to read:
-
-```text
-get_connection()       Opens the MySQL connection
-find_all_users()       Runs SELECT for all users
-find_user_by_id(id)    Runs SELECT for one user
-insert_user(...)       Runs INSERT and returns the new id
-update_user(id, fields) Runs UPDATE for supplied fields
-delete_user(id)        Runs DELETE for one id
-```
-
-The matching MySQL commands are:
-
-```sql
-SELECT ...
-INSERT INTO users (...) VALUES (...);
-UPDATE users SET ... WHERE id = ...;
-DELETE FROM users WHERE id = ...;
-```
-
-The SQL uses `%s` placeholders. MySQL Connector replaces the placeholders
-with values safely. Do not use Python string formatting to add user input
-directly into SQL.
-
-## URL behavior
-
-The UI is a single page:
-
-```text
-http://127.0.0.1:8000/
-```
-
-The navigation links use anchors such as `#create` and `#users`. They do not
-load a new page, and they do not redirect.
-
-Unknown frontend paths are served as the single-page UI, which prevents a
-browser "not found" page for UI navigation paths. Unknown REST paths still
-return a JSON 404 response because REST routes should remain explicit and
-debuggable. For example, `/api/not-a-route` returns:
-
-```json
-{"detail":"API route not found."}
-```
-
-The application does not use redirects for normal UI navigation or CRUD
-operations.
+`DELETE FROM users WHERE id = 1;` permanently removes that row. Use it only
+when you intentionally want to delete the record.
 
 ## Troubleshooting
 
-### `Access denied for user`
+### Access denied
 
-Check `MYSQL_USER` and `MYSQL_PASSWORD` in `.env`. Confirm the password works
-with MySQL Command Line Client.
+Check `MYSQL_USER` and `MYSQL_PASSWORD` in `.env`. Test the password with
+MySQL Command Line Client.
 
-### `Unknown database 'crud_python'`
+### Unknown database
 
 Run:
 
@@ -299,39 +453,56 @@ Run:
 python init_db.py
 ```
 
-Or run `CREATE DATABASE IF NOT EXISTS crud_python;` in MySQL.
+### Table does not exist
 
-### `Table 'crud_python.users' doesn't exist`
+Run `python init_db.py`, or execute `schema.sql` in MySQL Workbench.
 
-Run `python init_db.py`, or run the `CREATE TABLE` commands from this README.
+### MySQL error 1045
 
-### `1045` or `2003` MySQL errors
+The username or password is incorrect.
 
-- `1045`: username/password is wrong.
-- `2003`: MySQL server is not running, host/port is wrong, or the server
-  cannot be reached.
+### MySQL error 2003
 
-Check MySQL service status and `.env` values.
+The MySQL server is not running, the host/port is wrong, or the server cannot
+be reached.
 
-### `1062` duplicate email
+### Duplicate email / error 1062
 
-The email must be unique. Use a different email, or update the existing user.
+The `email` column is unique. Use another email or update the existing row.
 
-### `ModuleNotFoundError`
+### ModuleNotFoundError
 
-Activate the virtual environment and install requirements:
+Activate the virtual environment and install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Browser page does not update
+### Browser does not update
 
-Open browser developer tools (`F12`) and inspect Console and Network. Confirm
-`GET /api/users` returns status `200`. Confirm the server terminal has no
-MySQL errors.
+Open browser developer tools with `F12`. Check Console and Network. Confirm
+`GET /api/users` returns status 200 and inspect the FastAPI terminal for
+database errors.
 
-### MySQL command is not recognized
+## Security notes
 
-Use the MySQL 8.x Command Line Client, or add MySQL's `bin` folder to your
-`PATH`. You can also run the SQL from MySQL Workbench.
+- Keep `.env` private.
+- Use parameterized SQL.
+- Validate input on the server, even when browser validation exists.
+- Hash passwords before storage.
+- Use HTTPS in production.
+- Use a production-grade password hashing library/algorithm for real accounts.
+- Add authentication and authorization before exposing the API publicly.
+- Add rate limiting, CORS rules, and secure secret management for production.
+
+## Further learning
+
+After understanding this project, try:
+
+- Add login and JWT/session authentication.
+- Add pagination and search.
+- Add database migrations.
+- Add automated pytest tests.
+- Add an ORM such as SQLAlchemy.
+- Add Docker Compose for MySQL + FastAPI.
+- Deploy FastAPI behind a production ASGI server and reverse proxy.
